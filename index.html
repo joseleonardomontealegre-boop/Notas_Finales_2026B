@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Estudiantil de Calificaciones y Analítica | Universidad del Tolima</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --ut-red: #C8102E;
+            --ut-red-dark: #9B0B22;
+            --ut-red-soft: #FDF2F4;
+            --ut-green: #0E7C47;
+            --ut-green-soft: #ECFDF5;
+            --ut-amber: #D97706;
+            --ut-amber-soft: #FFFBEB;
+            --slate-900: #0F172A;
+            --slate-800: #1E293B;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-400: #94A3B8;
+            --slate-200: #E2E8F0;
+            --slate-100: #F1F5F9;
+            --slate-50: #F8FAFC;
+            --card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--slate-50);
+            color: var(--slate-800);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* --- ENCABEZADO INSTITUCIONAL CON IMÁGENES --- */
+        .inst-top-bar {
+            background: var(--slate-900);
+            color: #ffffff;
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+            padding: 6px 0;
+        }
+
+        .inst-header {
+            background: #ffffff;
+            border-bottom: 4px solid var(--ut-red);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo-ut-img {
+            max-height: 76px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .banner-programa-wrap {
+            width: 100%;
+            max-height: 175px;
+            overflow: hidden;
+            border-top: 3px solid var(--ut-green);
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .banner-programa-img {
+            width: 100%;
+            max-height: 175px;
+            object-fit: cover;
+        }
+
+        /* --- TARJETAS Y CONTENEDORES --- */
+        .panel-card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 1.25rem;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-color, var(--ut-red));
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        /* --- MENSAJE MOTIVACIONAL DEL DOCENTE --- */
+        .teacher-message-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--slate-200);
+            border-left: 6px solid var(--msg-accent, var(--ut-green));
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 1.5rem 1.75rem;
+            position: relative;
+        }
+
+        .teacher-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--msg-soft, var(--ut-green-soft));
+            color: var(--msg-accent, var(--ut-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            flex-shrink: 0;
+            border: 2px solid currentColor;
+        }
+
+        /* --- IMÁGENES LATERALES INSTITUCIONALES --- */
+        .director-card-img {
+            width: 100%;
+            border-radius: 12px;
+            border: 3px solid var(--ut-red);
+            box-shadow: 0 8px 20px rgba(200, 16, 46, 0.14);
+            object-fit: cover;
+        }
+
+        .course-art-img {
+            width: 100%;
+            border-radius: 12px;
+            border: 2px solid var(--ut-green);
+            box-shadow: 0 8px 20px rgba(14, 124, 71, 0.12);
+            object-fit: cover;
+        }
+
+        /* --- BOTONES E INPUTS --- */
+        .btn-ut-primary {
+            background-color: var(--ut-red);
+            border-color: var(--ut-red);
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-ut-primary:hover {
+            background-color: var(--ut-red-dark);
+            border-color: var(--ut-red-dark);
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(200, 16, 46, 0.25);
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1.5px solid var(--slate-200);
+            padding: 0.68rem 0.95rem;
+            font-size: 0.95rem;
+            color: var(--slate-800);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--ut-red);
+            box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.12);
+        }
+
+        .security-badge {
+            background: var(--slate-100);
+            border: 1px dashed var(--slate-400);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.83rem;
+            color: var(--slate-700);
+        }
+
+        /* --- TABLA DE NOTAS --- */
+        .grades-table th {
+            background-color: var(--slate-100);
+            color: var(--slate-700);
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border-bottom: 2px solid var(--slate-200);
+            padding: 0.85rem 1rem;
+        }
+
+        .grades-table td {
+            padding: 0.85rem 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--slate-100);
+            font-size: 0.92rem;
+        }
+
+        .grade-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 58px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .grade-high { background: var(--ut-green-soft); color: var(--ut-green); border: 1px solid #A7F3D0; }
+        .grade-mid { background: var(--ut-amber-soft); color: var(--ut-amber); border: 1px solid #FDE68A; }
+        .grade-low { background: var(--ut-red-soft); color: var(--ut-red); border: 1px solid #FECDD3; }
+        .grade-na { background: var(--slate-100); color: var(--slate-600); border: 1px solid var(--slate-200); }
+
+        .diff-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .sticky-aside {
+            position: sticky;
+            top: 20px;
+        }
+
+        .footer-inst {
+            margin-top: auto;
+            background: #ffffff;
+            border-top: 1px solid var(--slate-200);
+            padding: 1.25rem 0;
+            font-size: 0.82rem;
+            color: var(--slate-600);
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff; }
+            .panel-card, .kpi-card, .teacher-message-card { box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO INSTITUCIONAL CON IMÁGENES ADJUNTAS -->
+    <header class="inst-header">
+        <div class="inst-top-bar">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="fas fa-university me-2"></i>UNIVERSIDAD DEL TOLIMA &bull; INSTITUTO DE EDUCACIÓN A DISTANCIA (IDEAD)</span>
+                <span><i class="fas fa-shield-halved me-1"></i>Consulta Individual Protegida &bull; CREAD Ibagué &bull; Semestre B-2026</span>
+            </div>
+        </div>
+        <div class="container py-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="imagen0_2.png" alt="Logo Universidad del Tolima - Acreditada de Alta Calidad" class="logo-ut-img" onerror="this.style.display='none'">
+                    <div class="border-start ps-3 border-2">
+                        <span class="badge bg-danger mb-1">Registro y Control Académico</span>
+                        <h1 class="h4 mb-0 fw-bold text-dark">Portal de Calificaciones y Analítica Estudiantil</h1>
+                        <p class="mb-0 text-muted small">Programa de Administración Financiera &bull; Docente: <strong>José Leonardo Montealegre Quijano</strong></p>
+                    </div>
+                </div>
+                <div id="header-actions" class="d-none no-print d-flex align-items-center gap-2">
+                    <button class="btn btn-outline-secondary btn-sm fw-semibold" onclick="window.print()">
+                        <i class="fas fa-print me-1"></i>Imprimir Boletín
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm fw-semibold" onclick="cerrarSesion()">
+                        <i class="fas fa-right-from-bracket me-1"></i>Cerrar Consulta
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Banner Institucional Administración Financiera -->
+        <div class="banner-programa-wrap">
+            <img src="imagen1_2.png" alt="Banner Administración Financiera" class="banner-programa-img" onerror="this.parentElement.style.display='none'">
+        </div>
+    </header>
+
+    <main class="container my-4">
+        
+        <!-- VISTA 1: AUTENTICACIÓN DE ÚNICO ACCESO -->
+        <section id="auth-view" class="py-2">
+            <div class="row g-4 align-items-center justify-content-center">
+                
+                <!-- Columna Izquierda: Directora del Programa -->
+                <div class="col-lg-3 d-none d-lg-block">
+                    <div class="panel-card p-3 text-center">
+                        <span class="badge bg-dark mb-2">Dirección de Programa</span>
+                        <img src="imagen2_2.jpg" alt="Carol Saira Góngora - Directora Programa Administración Financiera" class="director-card-img mb-2" onerror="this.style.display='none'">
+                        <h6 class="fw-bold text-dark mb-0">Carol Saira Góngora</h6>
+                        <small class="text-muted">Directora Programa Administración Financiera</small>
+                    </div>
+                </div>
+
+                <!-- Columna Central: Formulario de Consulta -->
+                <div class="col-lg-6">
+                    <div class="panel-card p-4 p-md-5 border-top border-danger border-4">
+                        <div class="text-center mb-4">
+                            <span class="badge rounded-pill px-3 py-2 mb-2 fw-semibold" style="background: var(--ut-red-soft); color: var(--ut-red);">
+                                <i class="fas fa-user-lock me-1"></i>Acceso Exclusivo Individual
+                            </span>
+                            <h2 class="h4 fw-bold text-dark mb-1">Consulta tus Calificaciones</h2>
+                            <p class="text-muted small mb-0">Selecciona tu curso, busca tu nombre y digita tu código estudiantil para acceder a tu reporte personalizado y a tu mensaje de retroalimentación.</p>
+                        </div>
+
+                        <div id="alert-box" class="alert alert-danger d-none py-2 px-3 small fw-semibold" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label for="select-course" class="form-label fw-semibold small text-uppercase text-secondary">1. Selecciona tu Curso / Grupo</label>
+                            <select id="select-course" class="form-select" onchange="onCourseChange()">
+                                <option value="" selected disabled>-- Elige tu curso y horario --</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="search-student" class="form-label fw-semibold small text-uppercase text-secondary">2. Busca y Selecciona tu Nombre</label>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                                <input type="text" id="search-student" class="form-control border-start-0" placeholder="Escribe tu apellido o nombre para filtrar..." oninput="filterStudentDropdown()" disabled>
+                            </div>
+                            <select id="select-student" class="form-select" disabled onchange="onStudentChange()">
+                                <option value="" selected disabled>-- Primero selecciona un curso --</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="input-code" class="form-label fw-semibold small text-uppercase text-secondary">3. Código Estudiantil (Llave Privada)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fas fa-id-card text-danger"></i></span>
+                                <input type="password" id="input-code" class="form-control" inputmode="numeric" placeholder="Ingresa tu código estudiantil (Ej. 8035...)" disabled onkeyup="if(event.key==='Enter') verificarAcceso()">
+                                <button class="btn btn-outline-secondary" type="button" onclick="toggleCodeVisibility()" title="Mostrar/Ocultar código">
+                                    <i id="eye-icon" class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button id="btn-login" class="btn btn-ut-primary w-100 fs-6 mb-3" onclick="verificarAcceso()" disabled>
+                            <i class="fas fa-unlock-alt me-2"></i>Consultar Mi Boletín y Analítica
+                        </button>
+
+                        <div class="security-badge d-flex align-items-start gap-2">
+                            <i class="fas fa-shield-alt text-danger mt-1"></i>
+                            <div>
+                                <strong>Privacidad Garantizada:</strong> El acceso está protegido mediante validación individual de nombre y código estudiantil. Ningún estudiante puede visualizar las notas individuales de sus compañeros.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Arte Temático de la Asignatura -->
+                <div class="col-lg-3 d-none d-lg-block">
+                    <div class="panel-card p-3 text-center">
+                        <span class="badge bg-success mb-2">Analítica &bull; IA &bull; Finanzas</span>
+                        <img src="imagen4_2.jpeg" alt="Informática y Métodos Cuantitativos - Universidad del Tolima" class="course-art-img mb-2" onerror="this.style.display='none'">
+                        <h6 class="fw-bold text-dark mb-0">Informática y Métodos Cuantitativos</h6>
+                        <small class="text-muted">Toma de decisiones basada en datos</small>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VISTA 2: DASHBOARD PERSONALIZADO DEL ESTUDIANTE -->
+        <section id="dashboard-view" class="d-none">
+            <div class="row g-4">
+                
+                <!-- Barra Lateral Institucional (Sticky) -->
+                <aside class="col-lg-3 d-none d-lg-block no-print">
+                    <div class="sticky-aside d-flex flex-column gap-3">
+                        <div class="panel-card p-3 text-center">
+                            <span class="badge bg-dark mb-2">Directora de Programa</span>
+                            <img src="imagen2_2.jpg" alt="Carol Saira Góngora" class="director-card-img mb-2" onerror="this.style.display='none'">
+                            <h6 class="fw-bold text-dark mb-0">Carol Saira Góngora</h6>
+                            <small class="text-muted d-block">Administración Financiera &bull; IDEAD</small>
+                        </div>
+                        <div class="panel-card p-3 text-center">
+                            <img src="imagen4_2.jpeg" alt="Informática y Métodos Cuantitativos" class="course-art-img mb-2" onerror="this.style.display='none'">
+                            <small class="text-muted fw-semibold d-block">Semestre B-2026 &bull; CREAD Ibagué</small>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Contenido Principal del Estudiante -->
+                <div class="col-lg-9">
+                    
+                    <!-- Banner de Identidad -->
+                    <div class="panel-card p-4 mb-4">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-8">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <span id="badge-periodo" class="badge bg-dark">PERIODO</span>
+                                    <span id="badge-curso-cod" class="badge bg-secondary">CÓDIGO</span>
+                                    <span id="badge-grupo" class="badge" style="background: var(--ut-red);">GRUPO</span>
+                                    <span id="badge-equipo" class="badge bg-light text-dark border">EQUIPO</span>
+                                </div>
+                                <h2 id="st-nombre" class="h3 fw-bold text-dark mb-1">NOMBRE DEL ESTUDIANTE</h2>
+                                <p class="mb-0 text-muted small">
+                                    <i class="fas fa-book-open me-1 text-danger"></i><strong id="st-curso">Curso</strong> &bull; 
+                                    <i class="fas fa-id-badge ms-2 me-1"></i>Código: <strong id="st-codigo" class="text-dark">000000</strong>
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <div class="d-inline-block text-start text-md-end p-3 rounded-3" style="background: var(--slate-50); border: 1px solid var(--slate-200);">
+                                    <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.72rem;">Estado Académico</span>
+                                    <div id="st-estado-badge" class="mt-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FILA DE 4 INDICADORES KPI -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="kpi-card" style="--accent-color: var(--ut-red);">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="text-muted small fw-semibold">Nota Definitiva (100%)</span>
+                                    <div class="kpi-icon" style="background: var(--ut-red-soft); color: var(--ut-red);">
+                                        <i class="fas fa-award"></i>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <h3 id="kpi-definitiva" class="h2 fw-bold mb-0">0.00</h3>
+                                    <span class="text-muted small">/ 5.00</span>
+                                </div>
+                                <div id="kpi-c2-note" class="small mt-2 text-muted">Consolidado oficial</div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="kpi-card" style="--accent-color: #2563EB;">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="text-muted small fw-semibold">Promedio del Grupo</span>
+                                    <div class="kpi-icon" style="background: #EFF6FF; color: #2563EB;">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <h3 id="kpi-grupo-prom" class="h2 fw-bold mb-0">0.00</h3>
+                                    <span id="kpi-brecha" class="diff-badge">0.00</span>
+                                </div>
+                                <div class="small mt-2 text-muted">Mediana: <strong id="kpi-grupo-mediana" class="text-dark">0.00</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="kpi-card" style="--accent-color: var(--ut-green);">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="text-muted small fw-semibold">Posición Relativa</span>
+                                    <div class="kpi-icon" style="background: var(--ut-green-soft); color: var(--ut-green);">
+                                        <i class="fas fa-ranking-star"></i>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <h3 id="kpi-percentil" class="h2 fw-bold mb-0">Top 0%</h3>
+                                </div>
+                                <div class="small mt-2 text-muted">Supera o iguala al <strong id="kpi-supera-pct" class="text-dark">0%</strong> (<span id="kpi-total-est">0</span> est.)</div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="kpi-card" style="--accent-color: var(--ut-amber);">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="text-muted small fw-semibold">Aprobación del Curso</span>
+                                    <div class="kpi-icon" style="background: var(--ut-amber-soft); color: var(--ut-amber);">
+                                        <i class="fas fa-chart-pie"></i>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <h3 id="kpi-aprobacion-curso" class="h2 fw-bold mb-0">0%</h3>
+                                </div>
+                                <div class="small mt-2 text-muted">Rango: <strong id="kpi-min-max" class="text-dark">0.00 - 0.00</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MENSAJE AMIGABLE Y MOTIVACIONAL DEL DOCENTE (JUSTO AL FINAL DE LOS PRIMEROS INDICADORES) -->
+                    <div id="teacher-feedback-box" class="teacher-message-card mb-4">
+                        <div class="d-flex flex-column flex-sm-row align-items-start gap-3">
+                            <div id="teacher-msg-icon" class="teacher-avatar">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                    <span id="teacher-msg-tag" class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                        Retroalimentación Personalizada del Docente
+                                    </span>
+                                    <small class="text-muted fw-semibold"><i class="fas fa-chalkboard-user me-1"></i>Prof. José Leonardo Montealegre Quijano</small>
+                                </div>
+                                <h5 id="teacher-msg-title" class="fw-bold text-dark mb-2">¡Excelente trabajo!</h5>
+                                <p id="teacher-msg-body" class="mb-2 text-slate-700" style="line-height: 1.6; font-size: 0.95rem;"></p>
+                                <div id="teacher-msg-tip" class="small fw-semibold p-2 rounded-2 bg-white border d-inline-block text-dark"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRÁFICOS ANALÍTICOS COMPARATIVOS -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-lg-7">
+                            <div class="panel-card p-4 h-100">
+                                <h5 class="fw-bold mb-0">Comparativa por Actividad Evaluativa</h5>
+                                <p class="text-muted small mb-3">Tu nota frente al promedio del curso en cada corte y taller</p>
+                                <div class="chart-container">
+                                    <canvas id="barChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="panel-card p-4 h-100">
+                                <h5 class="fw-bold mb-0">Distribución de Notas del Grupo</h5>
+                                <p class="text-muted small mb-3">Ubicación de tu nota definitiva dentro del curso</p>
+                                <div class="chart-container">
+                                    <canvas id="distChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOLETÍN DETALLADO DE CALIFICACIONES -->
+                    <div class="panel-card overflow-hidden mb-4">
+                        <div class="p-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <h5 class="fw-bold mb-0"><i class="fas fa-list-check text-danger me-2"></i>Detalle Oficial de Calificaciones</h5>
+                                <p class="text-muted small mb-0">Registro exacto según planilla de Control de Notas (IDEAD - UT)</p>
+                            </div>
+                            <span class="badge bg-light text-dark border px-3 py-2">Escala: 0.00 a 5.00 (Aprobatoria &ge; 3.00)</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table grades-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 34%;">Componente / Actividad</th>
+                                        <th style="width: 14%;">Ponderación</th>
+                                        <th class="text-center" style="width: 13%;">Tu Nota</th>
+                                        <th class="text-center" style="width: 13%;">Prom. Grupo</th>
+                                        <th class="text-center" style="width: 13%;">Diferencia</th>
+                                        <th class="text-center" style="width: 13%;">Aporte</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="grades-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- INDICADORES ESTADÍSTICOS DEL GRUPO -->
+                    <div class="panel-card p-4 mb-4">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-chart-column text-success me-2"></i>Indicadores Estadísticos Consolidados del Curso</h5>
+                        <div class="row g-3 text-center">
+                            <div class="col-6 col-md-2">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <small class="text-muted d-block">Estudiantes</small>
+                                    <strong id="stat-n" class="fs-5 text-dark">0</strong>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <small class="text-muted d-block">Media Grupo</small>
+                                    <strong id="stat-mean" class="fs-5 text-primary">0.00</strong>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <small class="text-muted d-block">Mediana (P50)</small>
+                                    <strong id="stat-median" class="fs-5 text-dark">0.00</strong>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <small class="text-muted d-block">Desv. Estándar</small>
+                                    <strong id="stat-std" class="fs-5 text-secondary">0.00</strong>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <small class="text-muted d-block">Nota Máxima</small>
+                                    <strong id="stat-max" class="fs-5 text-success">0.00</strong>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <small class="text-muted d-block">Nota Mínima</small>
+                                    <strong id="stat-min" class="fs-5 text-danger">0.00</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="footer-inst no-print">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&copy; 2026 Universidad del Tolima &bull; Instituto de Educación a Distancia (IDEAD)</span>
+            <span>Programa de Administración Financiera &bull; CREAD Ibagué</span>
+        </div>
+    </footer>
+
+    <!-- DATOS DE LOS CURSOS -->
+    <script>
+        const COURSES_DATA = [{"id":"INF-IBAGUE GRUPO 1 (MIERCOLES)","tabName":"INF-IBAGUE GRUPO 1 (MIERCOLES)","periodo":"SEMESTRE B-2026","programa":"ADMINISTRACIÓN FINANCIERA","nivel":"III","tutor":"José LEONARDO MONTEALEGRE QUIJANO","cursoNombre":"INFORMATICA Y MÉTODOS CUANTITATIVOS","cursoCodigo":"202429","grupoNum":"1","grupoDesc":"GRUPO 1-MIERCOLES 7-10 PM","cread":"IBAGUE","labels":{"F":"Taller 1 Ensayo Parte I","G":"Taller 2 correción del Ensayo Parte 2","H":"Taller 3 Pronósticos Parte I","I":"Taller 4 correción Pronósticos Parte II","J":"Avance trabajo Final","K":"Quices","L":"PROMEDIO EVALUACIÓN PERMANENTE 50%","M":"Quices 10%","N":"Acumulado 60%","O":"C1","P":"Aporte C1 (20%)","Q":"Sustentación con IA (20%)","R":"Acumulado 40%","S":"Nota Definitiva (100%)","T":"Convocatoria 2 (C2)","U":"Definitiva con C2"},"students":[{"equipo":"1","no":"2","codigo":"80354562025","documento":"1144174926","nombre":"AGUDELO ORJUELA JHON EDWARD","notas":{"F":3.8,"G":4.2,"H":3.7,"I":4.4,"J":4.0,"K":2.0,"L":3.6833,"M":0.2,"N":2.0417,"O":1.8,"P":0.36,"Q":4.32,"R":1.224,"S":3.2657,"T":null,"U":null},"definitiva":3.2657},{"equipo":"1","no":"2","codigo":"80352342025","documento":"1106772938","nombre":"CRIOLLO RODRIGUEZ CARLOS ALBERTO","notas":{"F":3.8,"G":4.2,"H":3.7,"I":4.4,"J":4.0,"K":2.0,"L":3.6833,"M":0.2,"N":2.0417,"O":1.5,"P":0.3,"Q":4.32,"R":1.164,"S":3.2057,"T":null,"U":null},"definitiva":3.2057},{"equipo":"2","no":"3","codigo":"80354292025","documento":"1022407840","nombre":"DIAZ MARTINEZ LISSETH LORENA","notas":{"F":3.7,"G":3.9,"H":3.5,"I":4.0,"J":4.2,"K":2.0,"L":3.55,"M":0.2,"N":1.975,"O":4.0,"P":0.8,"Q":4.0,"R":1.6,"S":3.575,"T":null,"U":null},"definitiva":3.575},{"equipo":"2","no":"4","codigo":"80354332025","documento":"1110545030","nombre":"GUTIERREZ VARON ANGIE ALEJANDRA","notas":{"F":3.7,"G":3.9,"H":3.5,"I":4.0,"J":4.2,"K":2.0,"L":3.55,"M":0.2,"N":1.975,"O":3.5,"P":0.7,"Q":4.0,"R":1.5,"S":3.475,"T":null,"U":null},"definitiva":3.475},{"equipo":"3","no":"5","codigo":"80300332024","documento":"1007384757","nombre":"HERRAN RAMIREZ DANIEL ANDRES","notas":{"F":4.0,"G":4.2,"H":3.0,"I":2.0,"J":4.0,"K":2.0,"L":3.2,"M":0.2,"N":1.8,"O":2.0,"P":0.4,"Q":4.1,"R":1.22,"S":3.02,"T":null,"U":null},"definitiva":3.02},{"equipo":"4","no":"6","codigo":"80352562025","documento":"1106633178","nombre":"LERMA MERCHAN MARIAN ESTEFANY","notas":{"F":4.0,"G":4.3,"H":4.0,"I":4.2,"J":4.0,"K":2.0,"L":3.75,"M":0.2,"N":2.075,"O":2.0,"P":0.4,"Q":4.0,"R":1.2,"S":3.275,"T":null,"U":null},"definitiva":3.275},{"equipo":"5","no":"7","codigo":"80352582025","documento":"1105465078","nombre":"NUÑEZ VANEGAS GICETH TATIANA","notas":{"F":4.0,"G":4.3,"H":4.0,"I":4.3,"J":4.0,"K":2.0,"L":3.7667,"M":0.2,"N":2.0833,"O":3.5,"P":0.7,"Q":4.2,"R":1.54,"S":3.6233,"T":null,"U":null},"definitiva":3.6233},{"equipo":"5","no":"8","codigo":"80352382025","documento":"1104939339","nombre":"OLAYA TIQUE ANGIE VALENTINA","notas":{"F":4.0,"G":4.3,"H":4.0,"I":4.3,"J":4.0,"K":2.0,"L":3.7667,"M":0.2,"N":2.0833,"O":3.5,"P":0.7,"Q":4.2,"R":1.54,"S":3.6233,"T":null,"U":null},"definitiva":3.6233},{"equipo":"6","no":"9","codigo":"80352122025","documento":"1005859298","nombre":"OVIEDO MOSQUERA EDWIN FELIPE","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.2,"J":4.2,"K":2.0,"L":3.7667,"M":0.2,"N":2.0833,"O":1.8,"P":0.36,"Q":4.0,"R":1.16,"S":3.2433,"T":null,"U":null},"definitiva":3.2433},{"equipo":"7","no":"10","codigo":"80352042025","documento":"1106633422","nombre":"PAEZ RODRIGUEZ MARIANNA SOFIA","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.2,"J":4.0,"K":2.0,"L":3.7333,"M":0.2,"N":2.0667,"O":2.0,"P":0.4,"Q":4.1,"R":1.22,"S":3.2867,"T":null,"U":null},"definitiva":3.2867},{"equipo":"8","no":"11","codigo":"80354602025","documento":"1026255409","nombre":"PARRA RODRIGUEZ JUAN DAVID","notas":{"F":3.5,"G":4.0,"H":3.5,"I":4.0,"J":3.0,"K":2.0,"L":3.3333,"M":0.2,"N":1.8667,"O":2.7,"P":0.54,"Q":4.0,"R":1.34,"S":3.2067,"T":null,"U":null},"definitiva":3.2067},{"equipo":"","no":"12","codigo":"80354372025","documento":"1110559879","nombre":"QUINTERO CARVAJAL MARIO ANDRES","notas":{"F":0.0,"G":0.0,"H":0.0,"I":0.0,"J":0.0,"K":0.0,"L":0.0,"M":0.0,"N":0.0,"O":0.0,"P":0.0,"Q":0.0,"R":0.0,"S":0.0,"T":null,"U":null},"definitiva":0.0},{"equipo":"4","no":"13","codigo":"80354262025","documento":"1110460640","nombre":"QUIÑONES PEREZ ELIANA CATHERINE","notas":{"F":4.0,"G":4.3,"H":4.0,"I":4.2,"J":4.0,"K":2.0,"L":3.75,"M":0.2,"N":2.075,"O":1.2,"P":0.24,"Q":4.0,"R":1.04,"S":3.115,"T":null,"U":null},"definitiva":3.115},{"equipo":"9","no":"14","codigo":"80352232025","documento":"1002458370","nombre":"RAMIREZ CEPEDA LINDA YULIETH","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.2,"J":4.1,"K":2.0,"L":3.75,"M":0.2,"N":2.075,"O":1.5,"P":0.3,"Q":4.3,"R":1.16,"S":3.235,"T":null,"U":null},"definitiva":3.235},{"equipo":"8","no":"15","codigo":"80354612025","documento":"1110581412","nombre":"RODRIGUEZ GONZALEZ BRAYAN STIVEN","notas":{"F":3.5,"G":4.0,"H":3.5,"I":4.0,"J":3.0,"K":2.0,"L":3.3333,"M":0.2,"N":1.8667,"O":3.5,"P":0.7,"Q":4.0,"R":1.5,"S":3.3667,"T":null,"U":null},"definitiva":3.3667},{"equipo":"11","no":"16","codigo":"80352282025","documento":"1006512580","nombre":"RONDON CALVACHE KERLY JOHANA","notas":{"F":3.5,"G":0.0,"H":3.5,"I":4.0,"J":4.0,"K":2.0,"L":2.8333,"M":0.2,"N":1.6167,"O":2.9,"P":0.58,"Q":4.0,"R":1.38,"S":2.9967,"T":null,"U":null},"definitiva":2.9967},{"equipo":"9","no":"17","codigo":"80352392025","documento":"1006128757","nombre":"RONDON GUTIERREZ NICOLE DAIAN","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.2,"J":4.1,"K":2.0,"L":3.75,"M":0.2,"N":2.075,"O":2.2,"P":0.44,"Q":4.3,"R":1.3,"S":3.375,"T":null,"U":null},"definitiva":3.375},{"equipo":"10","no":"18","codigo":"80352492025","documento":"1234640425","nombre":"RUIZ SANCHEZ DANIEL ALEJANDRO","notas":{"F":4.0,"G":4.2,"H":3.5,"I":4.0,"J":4.0,"K":2.0,"L":3.6167,"M":0.2,"N":2.0083,"O":1.8,"P":0.36,"Q":4.0,"R":1.16,"S":3.1683,"T":null,"U":null},"definitiva":3.1683},{"equipo":"7","no":"19","codigo":"80352332025","documento":"1106634500","nombre":"SAAVEDRA MOTTA LAURA SOFIA","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.2,"J":4.0,"K":2.0,"L":3.7333,"M":0.2,"N":2.0667,"O":2.8,"P":0.56,"Q":4.1,"R":1.38,"S":3.4467,"T":null,"U":null},"definitiva":3.4467},{"equipo":"12","no":"20","codigo":"80302712025","documento":"1005814102","nombre":"TRIANA SANCHEZ HEIDY BRIYITH","notas":{"F":4.0,"G":4.2,"H":3.8,"I":4.2,"J":4.0,"K":2.0,"L":3.7,"M":0.2,"N":2.05,"O":1.5,"P":0.3,"Q":4.0,"R":1.1,"S":3.15,"T":null,"U":null},"definitiva":3.15},{"equipo":"12","no":"21","codigo":"80352082025","documento":"1104942708","nombre":"VALLEJO ORTIZ ANDRES LISIMACO","notas":{"F":4.0,"G":4.2,"H":3.8,"I":4.2,"J":4.0,"K":3.0,"L":3.8667,"M":0.3,"N":2.2333,"O":2.7,"P":0.54,"Q":4.0,"R":1.34,"S":3.5733,"T":null,"U":null},"definitiva":3.5733},{"equipo":"3","no":"22","codigo":"80302862025","documento":"1105617001","nombre":"VARGAS FINO PRISCILA ANDREA","notas":{"F":4.0,"G":4.2,"H":2.0,"I":0.0,"J":4.0,"K":2.0,"L":2.7,"M":0.2,"N":1.55,"O":2.75,"P":0.55,"Q":4.5,"R":1.45,"S":3.0,"T":null,"U":null},"definitiva":3.0},{"equipo":"10","no":"23","codigo":"80301452024","documento":"1234639376","nombre":"VERA OYOLA LILIANA","notas":{"F":4.0,"G":4.2,"H":3.5,"I":4.0,"J":4.0,"K":2.0,"L":3.6167,"M":0.2,"N":2.0083,"O":4.0,"P":0.8,"Q":4.0,"R":1.6,"S":3.6083,"T":null,"U":null},"definitiva":3.6083},{"equipo":"11","no":"24","codigo":"80354362025","documento":"1014203153","nombre":"ZUBIETA BERMUDEZ ANDREA MARCELA","notas":{"F":3.5,"G":2.0,"H":3.0,"I":3.0,"J":3.5,"K":2.0,"L":2.8333,"M":0.2,"N":1.6167,"O":2.9,"P":0.58,"Q":4.0,"R":1.38,"S":2.9967,"T":null,"U":null},"definitiva":2.9967}]},{"id":"INF-IBAGUE GRUPO 4  VIERNES","tabName":"INF-IBAGUE GRUPO 4  VIERNES","periodo":"SEMESTRE B-2026","programa":"ADMINISTRACIÓN FINANCIERA","nivel":"III","tutor":"José LEONARDO MONTEALEGRE QUIJANO","cursoNombre":"INFORMATICA Y MÉTODOS CUANTITATIVOS","cursoCodigo":"202429","grupoNum":"3","grupoDesc":"GRUPO 3-VIERNES 7PM A 10 PM","cread":"IBAGUE","labels":{"F":"Taller 1 Ensayo Parte I","G":"Taller 2 correción del Ensayo Parte 2","H":"Taller 3 Pronósticos Parte I","I":"Taller 4 correción Pronósticos Parte II","J":"Avance trabajo Final","K":"Quices","L":"PROMEDIO EVALUACIÓN PERMANENTE 50%","M":"Quices 10%","N":"Acumulado 60%","O":"C1","P":"Aporte C1 (20%)","Q":"Sustentación con IA (20%)","R":"Acumulado 40%","S":"Nota Definitiva (100%)","T":"Convocatoria 2 (C2)","U":"Definitiva con C2"},"students":[{"equipo":"1","no":"1","codigo":"80354512025","documento":"1107977029","nombre":"GARZON RIAÑO KIMBERLY NAOMY","notas":{"F":3.8,"G":4.2,"H":3.8,"I":4.0,"J":4.2,"K":3.0,"L":3.8333,"M":0.3,"N":2.2167,"O":2.5,"P":0.5,"Q":4.2,"R":1.34,"S":3.5567,"T":null,"U":null},"definitiva":3.5567},{"equipo":"2","no":"2","codigo":"80354302025","documento":"1106740274","nombre":"GORDILLO GONZALEZ JENIFER ESTHER","notas":{"F":4.0,"G":4.3,"H":4.0,"I":4.5,"J":4.3,"K":3.0,"L":4.0167,"M":0.3,"N":2.3083,"O":3.8,"P":0.76,"Q":4.5,"R":1.66,"S":3.9683,"T":null,"U":null},"definitiva":3.9683},{"equipo":"3","no":"3","codigo":"80354522025","documento":"1110448327","nombre":"MALAMBO BEDOYA EDNA LUZ DALY","notas":{"F":4.0,"G":4.2,"H":3.8,"I":4.2,"J":4.2,"K":3.0,"L":3.9,"M":0.3,"N":2.25,"O":3.8,"P":0.76,"Q":4.0,"R":1.56,"S":3.81,"T":null,"U":null},"definitiva":3.81},{"equipo":"2","no":"4","codigo":"80354352025","documento":"1110489360","nombre":"PARRA MARTINEZ DIEGO ANDRES","notas":{"F":4.0,"G":4.3,"H":4.0,"I":4.5,"J":4.3,"K":3.0,"L":4.0167,"M":0.3,"N":2.3083,"O":4.0,"P":0.8,"Q":4.5,"R":1.7,"S":4.0083,"T":null,"U":null},"definitiva":4.0083},{"equipo":"1","no":"5","codigo":"80300492024","documento":"1007159363","nombre":"QUIJANO BEJARANO GIORDAN ANDREW","notas":{"F":3.8,"G":4.2,"H":3.8,"I":4.0,"J":4.2,"K":3.0,"L":4.0,"M":0.3,"N":2.3,"O":2.5,"P":0.5,"Q":4.2,"R":1.34,"S":3.64,"T":null,"U":null},"definitiva":3.64},{"equipo":"4","no":"6","codigo":"80354272025","documento":"38212585","nombre":"REINOSO RODRIGUEZ SUSANA CAROLINA","notas":{"F":4.0,"G":4.3,"H":4.0,"I":4.5,"J":4.3,"K":3.0,"L":4.22,"M":0.3,"N":2.41,"O":4.0,"P":0.8,"Q":4.7,"R":1.74,"S":4.15,"T":null,"U":null},"definitiva":4.15},{"equipo":"3","no":"7","codigo":"80352162025","documento":"1104614601","nombre":"VELASCO DEVIA YORLAN IVAN","notas":{"F":4.0,"G":4.2,"H":3.8,"I":4.2,"J":4.2,"K":3.0,"L":4.08,"M":0.3,"N":2.34,"O":2.0,"P":0.4,"Q":4.0,"R":1.2,"S":3.54,"T":null,"U":null},"definitiva":3.54}]},{"id":"INF-IBAGUE GRUPO DIPLOMADO","tabName":"INF-IBAGUE GRUPO DIPLOMADO","periodo":"SEMESTRE B-2026","programa":"ADMINISTRACIÓN FINANCIERA","nivel":"DIPLOMADO","tutor":"José LEONARDO MONTEALEGRE QUIJANO","cursoNombre":"MODELADO DE DATOS FINANCIEROS Y USO DE DAX","cursoCodigo":"1202131","grupoNum":"1","grupoDesc":"GRUPO 1-MARTES-JUEVES 7PM A 10 PM","cread":"IBAGUE","labels":{"F":"Taller 1 Ensayo Parte I","G":"Taller 2 correción del Ensayo Parte 2","H":"Taller 3 Pronósticos Parte I","I":"Taller 4 correción Pronósticos Parte II","J":"Avance trabajo Final","K":"POWER BBI","L":"PROMEDIO EVALUACIÓN PERMANENTE 50%","M":"Quices 10%","N":"Acumulado 60%","O":"TRABAJO FINAL","P":"Aporte C1 (20%)","Q":"Sustentación con IA (20%)","R":"Acumulado 40%","S":"Nota Definitiva (100%)","T":"Convocatoria 2 (C2)","U":"Definitiva con C2"},"students":[{"equipo":"1","no":"1","codigo":"144850012026","documento":"1105780738","nombre":"AGUIRRE IBATA DUNKIN WARNER","notas":{"F":4.0,"G":4.5,"H":4.0,"I":4.4,"J":4.0,"K":4.3,"L":4.2,"M":0.43,"N":2.53,"O":4.5,"P":0.9,"Q":4.5,"R":1.8,"S":4.33,"T":null,"U":null},"definitiva":4.33},{"equipo":"4","no":"2","codigo":"144850022026","documento":"1034397167","nombre":"ARIZA AREVALO LAURA SAIDE","notas":{"F":4.2,"G":4.5,"H":4.1,"I":4.4,"J":4.2,"K":4.1,"L":4.25,"M":0.41,"N":2.535,"O":4.2,"P":0.84,"Q":4.5,"R":1.74,"S":4.275,"T":null,"U":null},"definitiva":4.275},{"equipo":"2","no":"3","codigo":"144850032026","documento":"1105781524","nombre":"CACERES HERRERA NATALIA IBETH","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.2,"J":4.5,"K":4.0,"L":4.15,"M":0.4,"N":2.475,"O":4.2,"P":0.84,"Q":4.5,"R":1.74,"S":4.215,"T":null,"U":null},"definitiva":4.215},{"equipo":"3","no":"4","codigo":"144850162026","documento":"1110583718","nombre":"GARCIA AMPUDIA ANGIE LORENA","notas":{"F":4.0,"G":4.2,"H":4.1,"I":4.2,"J":4.2,"K":3.5,"L":3.9,"M":0.35,"N":2.3,"O":4.0,"P":0.8,"Q":4.5,"R":1.7,"S":4.0,"T":null,"U":null},"definitiva":4.0},{"equipo":"2","no":"5","codigo":"144850052026","documento":"1002928260","nombre":"GIRALDO RUIZ KEVIN ALEXANDER","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.2,"J":4.2,"K":4.1,"L":4.1167,"M":0.41,"N":2.4683,"O":4.2,"P":0.84,"Q":4.5,"R":1.74,"S":4.2083,"T":null,"U":null},"definitiva":4.2083},{"equipo":"4","no":"6","codigo":"144850062026","documento":"1054543178","nombre":"MANJARRES CABALLERO JULIETH YESENIA","notas":{"F":4.2,"G":4.5,"H":4.1,"I":4.4,"J":4.2,"K":4.0,"L":4.2333,"M":0.4,"N":2.5167,"O":4.2,"P":0.84,"Q":4.5,"R":1.74,"S":4.2567,"T":null,"U":null},"definitiva":4.2567},{"equipo":"3","no":"7","codigo":"144850082026","documento":"1054571545","nombre":"MORALES VALENCIA ALEX SANTIAGO","notas":{"F":4.0,"G":4.2,"H":4.1,"I":4.2,"J":4.2,"K":4.0,"L":4.1167,"M":0.4,"N":2.4583,"O":4.0,"P":0.8,"Q":4.5,"R":1.7,"S":4.1583,"T":null,"U":null},"definitiva":4.1583},{"equipo":"1","no":"8","codigo":"144850102026","documento":"1061047782","nombre":"SAAVEDRA RUIZ LILIANA","notas":{"F":4.0,"G":4.5,"H":4.0,"I":4.4,"J":4.0,"K":4.0,"L":4.15,"M":0.4,"N":2.475,"O":4.5,"P":0.9,"Q":4.5,"R":1.8,"S":4.275,"T":null,"U":null},"definitiva":4.275},{"equipo":"5","no":"9","codigo":"144850112026","documento":"1026299752","nombre":"SALGUERO ABADIA YUDY ALEXANDRA","notas":{"F":4.0,"G":4.2,"H":4.1,"I":4.2,"J":4.2,"K":4.0,"L":4.1167,"M":0.4,"N":2.4583,"O":4.3,"P":0.86,"Q":4.5,"R":1.76,"S":4.2183,"T":null,"U":null},"definitiva":4.2183},{"equipo":"5","no":"10","codigo":"144850122026","documento":"1000350666","nombre":"SANCHEZ LAITON LAURA MARIA","notas":{"F":4.0,"G":4.2,"H":4.1,"I":4.2,"J":4.0,"K":4.0,"L":4.0833,"M":0.4,"N":2.4417,"O":4.3,"P":0.86,"Q":4.5,"R":1.76,"S":4.2017,"T":null,"U":null},"definitiva":4.2017},{"equipo":"6","no":"11","codigo":"144850132026","documento":"1007831963","nombre":"TICORA RODRIGUEZ MIGUEL MAURICIO","notas":{"F":4.2,"G":4.5,"H":4.1,"I":4.5,"J":4.5,"K":4.0,"L":4.3,"M":0.4,"N":2.55,"O":4.5,"P":0.9,"Q":4.5,"R":1.8,"S":4.35,"T":null,"U":null},"definitiva":4.35},{"equipo":"7","no":"12","codigo":"144850142026","documento":"1007690554","nombre":"VALLEJO PINZON MONICA JAZMIN","notas":{"F":4.2,"G":4.5,"H":4.2,"I":4.5,"J":4.5,"K":5.0,"L":4.4833,"M":0.5,"N":2.7417,"O":4.5,"P":0.9,"Q":4.5,"R":1.8,"S":4.5417,"T":null,"U":null},"definitiva":4.5417},{"equipo":"6","no":"13","codigo":"144850152026","documento":"1110504779","nombre":"VARGAS OSPINA JOSE MANUEL","notas":{"F":4.2,"G":4.5,"H":4.1,"I":4.5,"J":4.5,"K":5.0,"L":4.4667,"M":0.5,"N":2.7333,"O":4.5,"P":0.9,"Q":4.5,"R":1.8,"S":4.5333,"T":null,"U":null},"definitiva":4.5333}]},{"id":"INF-IBAGUE GRUPO 4  SABADOS","tabName":"INF-IBAGUE GRUPO 4  SABADOS","periodo":"SEMESTRE B-2026","programa":"ADMINISTRACIÓN FINANCIERA","nivel":"III","tutor":"José LEONARDO MONTEALEGRE QUIJANO","cursoNombre":"INFORMATICA Y MÉTODOS CUANTITATIVOS","cursoCodigo":"202429","grupoNum":"3","grupoDesc":"GRUPO 3-SABADOS 2-5 PM","cread":"IBAGUE","labels":{"F":"Taller 1 Pronósticos Parte I","G":"Taller 2 Pronósticos Parte II","H":"Taller 3 Proyectos Parte I","I":"Avance trabajo Final","J":"Sustentacion Trabajo Final","K":"Quices","L":"PROMEDIO EVALUACIÓN PERMANENTE 50%","M":"Quices 10%","N":"Acumulado 60%","O":"C1","P":"Aporte C1 (20%)","Q":"Sustentación con IA (20%)","R":"Acumulado 40%","S":"Nota Definitiva (100%)","T":"Convocatoria 2 (C2)","U":"Definitiva con C2"},"students":[{"equipo":"8","no":"1","codigo":"80300562024","documento":"1105462152","nombre":"ALAPE ACOSTA ALLISON ALIETH","notas":{"F":4.0,"G":4.0,"H":4.0,"I":4.5,"J":4.0,"K":2.0,"L":4.1,"M":0.2,"N":2.25,"O":2.5,"P":0.5,"Q":4.8,"R":1.46,"S":3.71,"T":null,"U":null},"definitiva":3.71},{"equipo":"12","no":"2","codigo":"80352512025","documento":"1109069528","nombre":"BERMUDEZ PERALTA JUAN MANUEL","notas":{"F":3.5,"G":4.0,"H":3.8,"I":4.0,"J":4.0,"K":2.0,"L":3.86,"M":0.2,"N":2.13,"O":2.1,"P":0.42,"Q":4.5,"R":1.32,"S":3.45,"T":null,"U":null},"definitiva":3.45},{"equipo":"14","no":"3","codigo":"80354412025","documento":"1110601598","nombre":"BOTERO RAMIREZ PAULA ANDREA","notas":{"F":3.2,"G":3.5,"H":4.0,"I":4.0,"J":4.0,"K":2.0,"L":3.74,"M":0.2,"N":2.07,"O":2.3,"P":0.46,"Q":4.0,"R":1.26,"S":3.33,"T":null,"U":null},"definitiva":3.33},{"equipo":"3","no":"4","codigo":"80352692025","documento":"1006117752","nombre":"CAICEDO OROZCO JULI ESTEFEN","notas":{"F":4.0,"G":4.6,"H":4.4,"I":4.8,"J":4.8,"K":2.0,"L":4.52,"M":0.2,"N":2.46,"O":5.0,"P":1.0,"Q":5.0,"R":2.0,"S":4.46,"T":null,"U":null},"definitiva":4.46},{"equipo":"16","no":"5","codigo":"80352682025","documento":"1139224490","nombre":"CARTAGENA GARCIA BRAYAN DAVID","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.4,"J":4.5,"K":2.0,"L":4.22,"M":0.2,"N":2.31,"O":2.5,"P":0.5,"Q":3.5,"R":1.2,"S":3.51,"T":null,"U":null},"definitiva":3.51},{"equipo":"6","no":"6","codigo":"80302642025","documento":"1090274851","nombre":"CASTAÑEDA PEREZ HERNANDO","notas":{"F":4.1,"G":4.5,"H":3.8,"I":3.9,"J":3.7,"K":2.0,"L":4.0,"M":0.2,"N":2.2,"O":3.2,"P":0.64,"Q":5.0,"R":1.64,"S":3.84,"T":null,"U":null},"definitiva":3.84},{"equipo":"11","no":"7","codigo":"80354582025","documento":"1109383009","nombre":"CORTES ALVAREZ ANDREA CAMILA","notas":{"F":4.0,"G":4.2,"H":3.8,"I":3.9,"J":4.0,"K":2.0,"L":3.98,"M":0.2,"N":2.19,"O":2.9,"P":0.58,"Q":4.0,"R":1.38,"S":3.57,"T":null,"U":null},"definitiva":3.57},{"equipo":"16","no":"8","codigo":"80352002025","documento":"14323622","nombre":"FORERO MAYORGA CARLOS ALBERTO","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.4,"J":4.5,"K":2.0,"L":4.22,"M":0.2,"N":2.31,"O":3.0,"P":0.6,"Q":3.5,"R":1.3,"S":3.61,"T":null,"U":null},"definitiva":3.61},{"equipo":"10","no":"9","codigo":"80352292025","documento":"1105677381","nombre":"GALINDO GOMEZ ASDRUAL","notas":{"F":3.8,"G":4.2,"H":4.1,"I":4.0,"J":4.0,"K":2.0,"L":4.02,"M":0.2,"N":2.21,"O":2.9,"P":0.58,"Q":4.6,"R":1.5,"S":3.71,"T":null,"U":null},"definitiva":3.71},{"equipo":"1","no":"10","codigo":"80352202025","documento":"1005813557","nombre":"GAMBOA LOPEZ ESTEFANIA","notas":{"F":3.5,"G":4.2,"H":3.8,"I":4.5,"J":4.0,"K":2.0,"L":4.0,"M":0.2,"N":2.2,"O":3.1,"P":0.62,"Q":5.0,"R":1.62,"S":3.82,"T":null,"U":null},"definitiva":3.82},{"equipo":"7","no":"11","codigo":"80351872025","documento":"1075625852","nombre":"GOMEZ BARRERA VALERIE YIRETH","notas":{"F":3.5,"G":3.9,"H":4.0,"I":4.0,"J":4.0,"K":2.0,"L":3.88,"M":0.2,"N":2.14,"O":2.5,"P":0.5,"Q":4.8,"R":1.46,"S":3.6,"T":null,"U":null},"definitiva":3.6},{"equipo":"2","no":"12","codigo":"80352222024","documento":"1005996007","nombre":"GUZMAN REPIZO ANGEL STIVEN","notas":{"F":0.0,"G":0.0,"H":0.0,"I":0.0,"J":0.0,"K":0.0,"L":0.0,"M":0.0,"N":0.0,"O":0.0,"P":0.0,"Q":0.0,"R":0.0,"S":0.0,"T":null,"U":null},"definitiva":0.0},{"equipo":"12","no":"13","codigo":"80354472025","documento":"1110472976","nombre":"HERNANDEZ RADA SHERLYND IVETH","notas":{"F":3.5,"G":4.0,"H":3.8,"I":4.0,"J":4.0,"K":2.0,"L":3.86,"M":0.2,"N":2.13,"O":2.3,"P":0.46,"Q":4.8,"R":1.42,"S":3.55,"T":null,"U":null},"definitiva":3.55},{"equipo":"14","no":"14","codigo":"80352612025","documento":"1110484017","nombre":"MARTINEZ GOMEZ ANDERSON JAVIER","notas":{"F":3.2,"G":3.5,"H":4.0,"I":4.0,"J":4.0,"K":2.0,"L":3.74,"M":0.2,"N":2.07,"O":2.0,"P":0.4,"Q":4.0,"R":1.2,"S":3.27,"T":null,"U":null},"definitiva":3.27},{"equipo":"15","no":"15","codigo":"80352592025","documento":"1193045292","nombre":"MOLINA SUAREZ VANESSA ALEJANDRA","notas":{"F":3.56,"G":4.0,"H":4.2,"I":4.0,"J":4.2,"K":2.0,"L":3.992,"M":0.2,"N":2.196,"O":2.7,"P":0.54,"Q":4.0,"R":1.34,"S":3.536,"T":null,"U":null},"definitiva":3.536},{"equipo":"9","no":"16","codigo":"80352182025","documento":"1105461764","nombre":"MONTEALEGRE PORTIS CRISTIAN ALEXANDER","notas":{"F":3.5,"G":4.4,"H":3.5,"I":4.1,"J":4.1,"K":2.0,"L":3.92,"M":0.2,"N":2.16,"O":2.8,"P":0.56,"Q":4.8,"R":1.52,"S":3.68,"T":null,"U":null},"definitiva":3.68},{"equipo":"9","no":"17","codigo":"80352362025","documento":"1109000882","nombre":"NARVAEZ PRIETO CLEMENCIA MARIA","notas":{"F":3.5,"G":4.4,"H":3.5,"I":4.1,"J":4.1,"K":2.0,"L":3.92,"M":0.2,"N":2.16,"O":2.7,"P":0.54,"Q":4.8,"R":1.5,"S":3.66,"T":null,"U":null},"definitiva":3.66},{"equipo":"8","no":"18","codigo":"80302382025","documento":"1104942104","nombre":"NUÑEZ RENGIFO MIGUEL ANGEL","notas":{"F":3.0,"G":3.0,"H":3.0,"I":3.0,"J":3.0,"K":2.0,"L":3.0,"M":0.2,"N":1.7,"O":3.2,"P":0.64,"Q":3.3,"R":1.3,"S":3.0,"T":null,"U":null},"definitiva":3.0},{"equipo":"16","no":"19","codigo":"80352212025","documento":"1007679663","nombre":"OYOLA VEGA ANDREA","notas":{"F":4.0,"G":4.2,"H":4.0,"I":4.4,"J":4.5,"K":2.0,"L":4.22,"M":0.2,"N":2.31,"O":2.0,"P":0.4,"Q":3.5,"R":1.1,"S":3.41,"T":null,"U":null},"definitiva":3.41},{"equipo":"5","no":"20","codigo":"80351672025","documento":"1070615093","nombre":"PINZON DIAZ WILLIAM SANTIAGO","notas":{"F":3.3,"G":4.2,"H":4.0,"I":3.8,"J":4.0,"K":2.0,"L":3.86,"M":0.2,"N":2.13,"O":3.1,"P":0.62,"Q":4.5,"R":1.52,"S":3.65,"T":null,"U":null},"definitiva":3.65},{"equipo":"1","no":"21","codigo":"80352262025","documento":"1005717164","nombre":"QUINTERO MACETA JENIFER","notas":{"F":3.5,"G":4.2,"H":3.8,"I":4.5,"J":4.0,"K":2.0,"L":4.0,"M":0.2,"N":2.2,"O":3.3,"P":0.66,"Q":5.0,"R":1.66,"S":3.86,"T":null,"U":null},"definitiva":3.86},{"equipo":"3","no":"22","codigo":"80352882025","documento":"1006026480","nombre":"RAMIREZ GOMEZ JUAN NICOLAS","notas":{"F":4.0,"G":4.6,"H":4.4,"I":4.8,"J":4.8,"K":2.0,"L":4.52,"M":0.2,"N":2.46,"O":5.0,"P":1.0,"Q":5.0,"R":2.0,"S":4.46,"T":null,"U":null},"definitiva":4.46},{"equipo":"5","no":"23","codigo":"80352602025","documento":"1028663919","nombre":"RAMIREZ HERRERA LAURA ALEJANDRA","notas":{"F":3.3,"G":4.2,"H":4.0,"I":3.8,"J":4.0,"K":2.0,"L":3.86,"M":0.2,"N":2.13,"O":3.0,"P":0.6,"Q":4.5,"R":1.5,"S":3.63,"T":null,"U":null},"definitiva":3.63},{"equipo":"15","no":"24","codigo":"80304392026","documento":"1110538597","nombre":"REINOSO VALDEZ OSCAR JAVIER","notas":{"F":3.56,"G":4.0,"H":4.2,"I":4.0,"J":4.2,"K":2.0,"L":3.992,"M":0.2,"N":2.196,"O":2.2,"P":0.44,"Q":4.0,"R":1.24,"S":3.436,"T":null,"U":null},"definitiva":3.436},{"equipo":"13","no":"25","codigo":"80352272025","documento":"1110463879","nombre":"RUIZ OLIVEROS JESUS DAVID","notas":{"F":3.8,"G":3.8,"H":3.5,"I":3.7,"J":4.0,"K":2.0,"L":3.76,"M":0.2,"N":2.08,"O":2.21,"P":0.442,"Q":4.2,"R":1.282,"S":3.362,"T":null,"U":null},"definitiva":3.362},{"equipo":"7","no":"26","codigo":"80352632025","documento":"1104939750","nombre":"SALCEDO QUIÑONES MIGUEL ANGEL","notas":{"F":3.5,"G":3.9,"H":4.0,"I":4.0,"J":4.0,"K":2.0,"L":3.88,"M":0.2,"N":2.14,"O":3.54,"P":0.708,"Q":4.8,"R":1.668,"S":3.808,"T":null,"U":null},"definitiva":3.808},{"equipo":"13","no":"27","codigo":"80354322025","documento":"1110499581","nombre":"SOTELO ROA CAROLIN STEFANY","notas":{"F":3.8,"G":3.8,"H":3.5,"I":3.7,"J":4.0,"K":2.0,"L":3.76,"M":0.2,"N":2.08,"O":2.5,"P":0.5,"Q":4.2,"R":1.34,"S":3.42,"T":null,"U":null},"definitiva":3.42},{"equipo":"10","no":"28","codigo":"80352782025","documento":"1109382463","nombre":"VALDERRAMA GOMEZ SARA MANUELA","notas":{"F":3.8,"G":4.2,"H":4.1,"I":4.0,"J":4.0,"K":2.0,"L":4.02,"M":0.2,"N":2.21,"O":3.0,"P":0.6,"Q":4.8,"R":1.56,"S":3.77,"T":null,"U":null},"definitiva":3.77},{"equipo":"6","no":"29","codigo":"80301952026","documento":"1054866638","nombre":"VARGAS OSPINA ELIANA","notas":{"F":4.1,"G":4.5,"H":3.8,"I":3.9,"J":3.7,"K":2.0,"L":4.0,"M":0.2,"N":2.2,"O":3.1,"P":0.62,"Q":5.0,"R":1.62,"S":3.82,"T":null,"U":null},"definitiva":3.82},{"equipo":"11","no":"30","codigo":"80352072025","documento":"1107974780","nombre":"VARON PEDRAZA RAUL ADRYAN","notas":{"F":4.0,"G":4.2,"H":3.8,"I":3.9,"J":4.0,"K":2.0,"L":3.98,"M":0.2,"N":2.19,"O":2.5,"P":0.5,"Q":4.0,"R":1.3,"S":3.49,"T":null,"U":null},"definitiva":3.49}]}];
+    </script>
+
+    <script>
+        let selectedCourse = null;
+        let barChartInstance = null;
+        let distChartInstance = null;
+        let failedAttempts = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const courseSelect = document.getElementById('select-course');
+            COURSES_DATA.forEach((course, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `${course.tabName} — ${course.cursoNombre} (${course.periodo})`;
+                courseSelect.appendChild(opt);
+            });
+        });
+
+        function showAlert(msg) {
+            const box = document.getElementById('alert-box');
+            box.innerHTML = `<i class="fas fa-exclamation-circle me-1"></i> ${msg}`;
+            box.classList.remove('d-none');
+        }
+
+        function hideAlert() {
+            document.getElementById('alert-box').classList.add('d-none');
+        }
+
+        function onCourseChange() {
+            hideAlert();
+            const idx = document.getElementById('select-course').value;
+            selectedCourse = COURSES_DATA[idx];
+            
+            const searchInput = document.getElementById('search-student');
+            const studentSelect = document.getElementById('select-student');
+            const codeInput = document.getElementById('input-code');
+            const btnLogin = document.getElementById('btn-login');
+
+            searchInput.value = '';
+            searchInput.disabled = false;
+            studentSelect.disabled = false;
+            codeInput.value = '';
+            codeInput.disabled = true;
+            btnLogin.disabled = true;
+
+            populateStudents(selectedCourse.students);
+        }
+
+        function populateStudents(list) {
+            const studentSelect = document.getElementById('select-student');
+            studentSelect.innerHTML = '<option value="" selected disabled>-- Selecciona tu nombre completo --</option>';
+            
+            const sorted = [...list].sort((a, b) => a.nombre.localeCompare(b.nombre));
+            sorted.forEach(st => {
+                const opt = document.createElement('option');
+                opt.value = st.codigo;
+                opt.textContent = st.nombre;
+                studentSelect.appendChild(opt);
+            });
+        }
+
+        function filterStudentDropdown() {
+            if (!selectedCourse) return;
+            const term = document.getElementById('search-student').value.toLowerCase().trim();
+            const filtered = selectedCourse.students.filter(s => s.nombre.toLowerCase().includes(term));
+            populateStudents(filtered);
+            if (filtered.length === 1) {
+                const studentSelect = document.getElementById('select-student');
+                studentSelect.value = filtered[0].codigo;
+                onStudentChange();
+            }
+        }
+
+        function onStudentChange() {
+            hideAlert();
+            const codeInput = document.getElementById('input-code');
+            const btnLogin = document.getElementById('btn-login');
+            codeInput.disabled = false;
+            codeInput.value = '';
+            codeInput.focus();
+            btnLogin.disabled = false;
+        }
+
+        function toggleCodeVisibility() {
+            const inp = document.getElementById('input-code');
+            const icon = document.getElementById('eye-icon');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                inp.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function verificarAcceso() {
+            hideAlert();
+            if (!selectedCourse) return showAlert('Por favor selecciona un curso.');
+            
+            const expectedCode = document.getElementById('select-student').value;
+            const enteredCode = document.getElementById('input-code').value.trim();
+
+            if (!expectedCode) return showAlert('Por favor selecciona tu nombre en el listado.');
+            if (!enteredCode) return showAlert('Por favor digita tu código estudiantil.');
+
+            const attemptKey = `${selectedCourse.id}_${expectedCode}`;
+            if ((failedAttempts[attemptKey] || 0) >= 5) {
+                return showAlert('Acceso bloqueado temporalmente por seguridad tras varios intentos fallidos. Recarga la página o consulta al docente.');
+            }
+
+            if (enteredCode !== expectedCode) {
+                failedAttempts[attemptKey] = (failedAttempts[attemptKey] || 0) + 1;
+                const restantes = 5 - failedAttempts[attemptKey];
+                return showAlert(`El código estudiantil ingresado no corresponde al estudiante seleccionado. Intentos restantes: ${restantes}.`);
+            }
+
+            const student = selectedCourse.students.find(s => s.codigo === expectedCode);
+            renderDashboard(selectedCourse, student);
+        }
+
+        function cerrarSesion() {
+            document.getElementById('dashboard-view').classList.add('d-none');
+            document.getElementById('header-actions').classList.add('d-none');
+            document.getElementById('auth-view').classList.remove('d-none');
+            document.getElementById('input-code').value = '';
+            hideAlert();
+        }
+
+        function calcStats(arr) {
+            const valid = arr.filter(v => v !== null && !isNaN(v) && v > 0);
+            if (valid.length === 0) return { n: 0, mean: 0, median: 0, std: 0, min: 0, max: 0 };
+            const sorted = [...valid].sort((a, b) => a - b);
+            const n = sorted.length;
+            const sum = sorted.reduce((acc, val) => acc + val, 0);
+            const mean = sum / n;
+            const median = n % 2 === 0 ? (sorted[n/2 - 1] + sorted[n/2]) / 2 : sorted[Math.floor(n/2)];
+            const variance = sorted.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / n;
+            const std = Math.sqrt(variance);
+            return { n, mean, median, std, min: sorted[0], max: sorted[n - 1] };
+        }
+
+        function formatNum(val, dec = 2) {
+            if (val === null || val === undefined || isNaN(val)) return '—';
+            return Number(val).toFixed(dec);
+        }
+
+        function getGradeBadgeClass(val) {
+            if (val === null || val === undefined || isNaN(val)) return 'grade-na';
+            if (val >= 3.8) return 'grade-high';
+            if (val >= 3.0) return 'grade-mid';
+            return 'grade-low';
+        }
+
+        function buildMotivationalMessage(course, student, stats) {
+            const firstName = student.nombre.split(' ').slice(-2)[0] || student.nombre.split(' ')[0];
+            const def = student.definitiva;
+            
+            // Identificar actividad más fuerte y área de mejora
+            const actKeys = ['F', 'G', 'H', 'I', 'J', 'K', 'O', 'Q'];
+            let bestAct = null, bestVal = -1;
+            let weakAct = null, weakVal = 6;
+
+            actKeys.forEach(k => {
+                const v = student.notas[k];
+                if (v !== null && v > 0) {
+                    if (v > bestVal) { bestVal = v; bestAct = course.labels[k]; }
+                    if (v < weakVal) { weakVal = v; weakAct = course.labels[k]; }
+                }
+            });
+
+            const box = document.getElementById('teacher-feedback-box');
+            const iconBox = document.getElementById('teacher-msg-icon');
+            const tag = document.getElementById('teacher-msg-tag');
+            const title = document.getElementById('teacher-msg-title');
+            const body = document.getElementById('teacher-msg-body');
+            const tip = document.getElementById('teacher-msg-tip');
+
+            if (def >= 4.0) {
+                box.style.setProperty('--msg-accent', '#0E7C47');
+                iconBox.style.background = '#ECFDF5';
+                iconBox.style.color = '#0E7C47';
+                iconBox.innerHTML = '<i class="fas fa-trophy"></i>';
+                tag.className = 'badge bg-success-subtle text-success border border-success-subtle px-2 py-1';
+                tag.textContent = 'Desempeño Sobresaliente • Felicitaciones';
+                title.textContent = `¡Extraordinario resultado, ${firstName}! Sigue liderando con excelencia.`;
+                body.textContent = `Tu dedicación, rigor analítico y dominio de las herramientas cuantitativas y de inteligencia artificial se reflejan en una calificación sobresaliente de ${formatNum(def, 2)}, ubicándote por encima del promedio del curso (${formatNum(stats.mean, 2)}). Mantén esa misma disciplina y curiosidad profesional: tienes todo el potencial para destacar en la toma de decisiones financieras.`;
+                tip.innerHTML = `<i class="fas fa-sparkles text-success me-1"></i>Fortaleza destacada: <strong>${bestAct || 'Evaluación Integral'} (${formatNum(bestVal, 2)})</strong>. ¡Sigue proyectando ese nivel en los próximos semestres!`;
+            } else if (def >= 3.5) {
+                box.style.setProperty('--msg-accent', '#0E7C47');
+                iconBox.style.background = '#ECFDF5';
+                iconBox.style.color = '#0E7C47';
+                iconBox.innerHTML = '<i class="fas fa-medal"></i>';
+                tag.className = 'badge bg-success-subtle text-success border border-success-subtle px-2 py-1';
+                tag.textContent = 'Muy Buen Desempeño • En Ruta de Excelencia';
+                title.textContent = `¡Muy bien hecho, ${firstName}! Vas por un excelente camino académico.`;
+                body.textContent = `Has alcanzado un resultado muy sólido de ${formatNum(def, 2)}, demostrando compromiso constante con tus entregas y sustentaciones. Cada avance que logras fortalece tu perfil como futuro administrador financiero. Con pequeños ajustes en tus próximas preparaciones podrás escalar fácilmente al rango superior.`;
+                tip.innerHTML = `<i class="fas fa-arrow-trend-up text-success me-1"></i>Tu punto más fuerte fue <strong>${bestAct || 'Ev. Permanente'} (${formatNum(bestVal, 2)})</strong>; reforzar <strong>${weakAct || 'evaluaciones'}</strong> te llevará aún más alto.`;
+            } else if (def >= 3.0) {
+                box.style.setProperty('--msg-accent', '#2563EB');
+                iconBox.style.background = '#EFF6FF';
+                iconBox.style.color = '#2563EB';
+                iconBox.innerHTML = '<i class="fas fa-thumbs-up"></i>';
+                tag.className = 'badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1';
+                tag.textContent = 'Meta Alcanzada • Impulso para Seguir Creciendo';
+                title.textContent = `¡Felicitaciones por aprobar, ${firstName}! Ahora vamos por tu mejor versión.`;
+                body.textContent = `Has superado satisfactoriamente el curso con ${formatNum(def, 2)}. Reconozco tu esfuerzo por sacar adelante las actividades propuestas. Este logro es una base valiosa: confía en tus capacidades, organiza tus tiempos de estudio y aprovecha aún más las herramientas cuantitativas e IA para que tus próximos resultados brillen todavía más.`;
+                tip.innerHTML = `<i class="fas fa-lightbulb text-warning me-1"></i>Oportunidad de crecimiento: fortalecer <strong>${weakAct || 'los parciales y quices'} (${formatNum(weakVal, 2)})</strong> impulsará notablemente tu promedio.`;
+            } else if (def > 0) {
+                box.style.setProperty('--msg-accent', '#D97706');
+                iconBox.style.background = '#FFFBEB';
+                iconBox.style.color = '#D97706';
+                iconBox.innerHTML = '<i class="fas fa-seedling"></i>';
+                tag.className = 'badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1';
+                tag.textContent = 'Ánimo y Perseverancia • Siempre se Puede Mejorar';
+                title.textContent = `¡Ánimo, ${firstName}! Este resultado es solo un paso en tu aprendizaje.`;
+                body.textContent = `Tu nota actual es ${formatNum(def, 2)}, muy cerca de la meta aprobatoria. En la formación universitaria los retos hacen parte del crecimiento, y lo más importante es que cuentas con las capacidades y el acompañamiento docente para salir adelante. Revisa cada componente, apóyate en tus fortalezas y da el siguiente paso con determinación.`;
+                tip.innerHTML = `<i class="fas fa-compass text-primary me-1"></i>Ya demostraste buen nivel en <strong>${bestAct || 'tus talleres'} (${formatNum(bestVal, 2)})</strong>; enfoca tu energía en reforzar <strong>${weakAct || 'las evaluaciones'}</strong> y lograrás superar la meta.`;
+            } else {
+                box.style.setProperty('--msg-accent', '#64748B');
+                iconBox.style.background = '#F1F5F9';
+                iconBox.style.color = '#475569';
+                iconBox.innerHTML = '<i class="fas fa-handshake-angle"></i>';
+                tag.className = 'badge bg-secondary-subtle text-secondary border px-2 py-1';
+                tag.textContent = 'Acompañamiento Docente';
+                title.textContent = `Hola, ${firstName}. Estamos atentos para orientarte.`;
+                body.textContent = `Actualmente no se registran calificaciones activas en tu planilla para este periodo. Si se trata de una novedad administrativa o deseas retomar tu proceso académico, cuentas con todo nuestro apoyo para guiarte en los pasos a seguir.`;
+                tip.innerHTML = `<i class="fas fa-envelope text-danger me-1"></i>Recuerda que puedes comunicarte con el docente para revisar cualquier novedad en tu registro.`;
+            }
+        }
+
+        function renderDashboard(course, student) {
+            document.getElementById('auth-view').classList.add('d-none');
+            document.getElementById('dashboard-view').classList.remove('d-none');
+            document.getElementById('header-actions').classList.remove('d-none');
+
+            document.getElementById('badge-periodo').textContent = course.periodo;
+            document.getElementById('badge-curso-cod').textContent = `Cód. Curso: ${course.cursoCodigo}`;
+            document.getElementById('badge-grupo').textContent = course.grupoDesc || `Grupo ${course.grupoNum}`;
+            document.getElementById('badge-equipo').textContent = student.equipo ? `Equipo de Trabajo #${student.equipo}` : 'Sin equipo asignado';
+            
+            document.getElementById('st-nombre').textContent = student.nombre;
+            document.getElementById('st-curso').textContent = `${course.cursoNombre} (${course.programa})`;
+            document.getElementById('st-codigo').textContent = student.codigo;
+
+            const sNota = student.notas.S !== null ? student.notas.S : 0;
+            const c2Nota = student.notas.T;
+            const defFinal = student.definitiva;
+
+            document.getElementById('kpi-definitiva').textContent = formatNum(defFinal, 2);
+            
+            const estadoEl = document.getElementById('st-estado-badge');
+            if (defFinal >= 3.0) {
+                estadoEl.innerHTML = `<span class="badge bg-success fs-6 px-3 py-2"><i class="fas fa-check-circle me-1"></i>APROBADO (${formatNum(defFinal, 2)})</span>`;
+            } else {
+                estadoEl.innerHTML = `<span class="badge bg-danger fs-6 px-3 py-2"><i class="fas fa-triangle-exclamation me-1"></i>NO APROBADO (${formatNum(defFinal, 2)})</span>`;
+            }
+
+            const c2El = document.getElementById('kpi-c2-note');
+            if (c2Nota !== null && c2Nota > 0) {
+                c2El.innerHTML = `<span class="text-primary fw-semibold">Incluye Convocatoria 2: ${formatNum(c2Nota, 2)}</span> (Ord: ${formatNum(sNota, 2)})`;
+            } else {
+                c2El.textContent = `Nota definitiva consolidada (100%)`;
+            }
+
+            const allDefs = course.students.map(s => s.definitiva);
+            const activeDefs = allDefs.filter(v => v > 0);
+            const stats = calcStats(activeDefs);
+
+            document.getElementById('kpi-grupo-prom').textContent = formatNum(stats.mean, 2);
+            document.getElementById('kpi-grupo-mediana').textContent = formatNum(stats.median, 2);
+
+            const diff = defFinal - stats.mean;
+            const brechaEl = document.getElementById('kpi-brecha');
+            if (diff >= 0) {
+                brechaEl.className = 'diff-badge bg-success-subtle text-success';
+                brechaEl.textContent = `+${formatNum(diff, 2)} vs grupo`;
+            } else {
+                brechaEl.className = 'diff-badge bg-danger-subtle text-danger';
+                brechaEl.textContent = `${formatNum(diff, 2)} vs grupo`;
+            }
+
+            const belowOrEqual = activeDefs.filter(v => v <= defFinal).length;
+            const strictlyAbove = activeDefs.filter(v => v > defFinal).length;
+            const pctSupera = activeDefs.length > 0 ? Math.round((belowOrEqual / activeDefs.length) * 100) : 0;
+            const topPct = activeDefs.length > 0 ? Math.max(1, Math.round(((strictlyAbove + 1) / activeDefs.length) * 100)) : 100;
+
+            document.getElementById('kpi-percentil').textContent = `Top ${topPct}%`;
+            document.getElementById('kpi-supera-pct').textContent = `${pctSupera}%`;
+            document.getElementById('kpi-total-est').textContent = activeDefs.length;
+
+            const aprobados = activeDefs.filter(v => v >= 3.0).length;
+            const tasaAprob = activeDefs.length > 0 ? Math.round((aprobados / activeDefs.length) * 100) : 0;
+            document.getElementById('kpi-aprobacion-curso').textContent = `${tasaAprob}%`;
+            document.getElementById('kpi-min-max').textContent = `${formatNum(stats.min, 2)} - ${formatNum(stats.max, 2)}`;
+
+            // Generar mensaje amigable y motivacional del docente
+            buildMotivationalMessage(course, student, stats);
+
+            // Indicadores estadísticos del curso
+            document.getElementById('stat-n').textContent = stats.n;
+            document.getElementById('stat-mean').textContent = formatNum(stats.mean, 2);
+            document.getElementById('stat-median').textContent = formatNum(stats.median, 2);
+            document.getElementById('stat-std').textContent = formatNum(stats.std, 2);
+            document.getElementById('stat-max').textContent = formatNum(stats.max, 2);
+            document.getElementById('stat-min').textContent = formatNum(stats.min, 2);
+
+            // Tabla detallada de notas
+            const rowsConfig = [
+                { key: 'F', label: course.labels.F, weight: '10%', pondKey: null, isSummary: false },
+                { key: 'G', label: course.labels.G, weight: '10%', pondKey: null, isSummary: false },
+                { key: 'H', label: course.labels.H, weight: '10%', pondKey: null, isSummary: false },
+                { key: 'I', label: course.labels.I, weight: '10%', pondKey: null, isSummary: false },
+                { key: 'J', label: course.labels.J, weight: '10%', pondKey: null, isSummary: false },
+                { key: 'L', label: 'Promedio Evaluación Permanente (50%)', weight: '50%', pondKey: null, isSummary: true },
+                { key: 'K', label: course.labels.K, weight: '10%', pondKey: 'M', isSummary: false },
+                { key: 'N', label: 'Subtotal Acumulado Corte 60%', weight: '60%', pondKey: 'N', isSummary: true },
+                { key: 'O', label: course.labels.O, weight: '20%', pondKey: 'P', isSummary: false },
+                { key: 'Q', label: course.labels.Q, weight: '20%', pondKey: null, isSummary: false },
+                { key: 'R', label: 'Subtotal Acumulado Corte 40%', weight: '40%', pondKey: 'R', isSummary: true },
+                { key: 'S', label: 'Nota Definitiva Ordinaria (100%)', weight: '100%', pondKey: 'S', isSummary: true }
+            ];
+
+            if (c2Nota !== null && c2Nota > 0) {
+                rowsConfig.push({ key: 'T', label: 'Convocatoria 2 (Habilitación / C2)', weight: 'C2', pondKey: null, isSummary: true });
+            }
+
+            const tbody = document.getElementById('grades-tbody');
+            tbody.innerHTML = '';
+
+            rowsConfig.forEach(rc => {
+                const stVal = student.notas[rc.key];
+                const grpVals = course.students.filter(s => s.definitiva > 0).map(s => s.notas[rc.key]);
+                const grpStat = calcStats(grpVals);
+                const diffItem = (stVal !== null && grpStat.n > 0) ? (stVal - grpStat.mean) : null;
+                const pondVal = rc.pondKey ? student.notas[rc.pondKey] : null;
+
+                let diffHtml = '<span class="text-muted">—</span>';
+                if (diffItem !== null) {
+                    if (diffItem >= 0) {
+                        diffHtml = `<span class="diff-badge bg-success-subtle text-success">+${formatNum(diffItem, 2)}</span>`;
+                    } else {
+                        diffHtml = `<span class="diff-badge bg-danger-subtle text-danger">${formatNum(diffItem, 2)}</span>`;
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                if (rc.isSummary) tr.style.backgroundColor = '#F8FAFC';
+
+                tr.innerHTML = `
+                    <td class="${rc.isSummary ? 'fw-bold text-dark' : ''}">
+                        ${rc.isSummary ? '<i class="fas fa-caret-right text-danger me-1"></i>' : ''}${rc.label}
+                    </td>
+                    <td><span class="badge bg-light text-secondary border">${rc.weight}</span></td>
+                    <td class="text-center">
+                        <span class="grade-pill ${getGradeBadgeClass(stVal)}">${formatNum(stVal, 2)}</span>
+                    </td>
+                    <td class="text-center fw-semibold text-secondary">${formatNum(grpStat.mean, 2)}</td>
+                    <td class="text-center">${diffHtml}</td>
+                    <td class="text-center fw-bold text-dark">${pondVal !== null ? formatNum(pondVal, 2) : '—'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            renderCharts(course, student, activeDefs);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderCharts(course, student, activeDefs) {
+            const compKeys = ['F', 'G', 'H', 'I', 'J', 'K', 'O', 'Q'];
+            const labels = compKeys.map(k => {
+                const txt = course.labels[k] || k;
+                return txt.length > 22 ? txt.substring(0, 20) + '…' : txt;
+            });
+            const studentData = compKeys.map(k => student.notas[k] !== null ? student.notas[k] : 0);
+            const groupData = compKeys.map(k => {
+                const vals = course.students.filter(s => s.definitiva > 0).map(s => s.notas[k]);
+                return Number(calcStats(vals).mean.toFixed(2));
+            });
+
+            if (barChartInstance) barChartInstance.destroy();
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            barChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Tu Calificación',
+                            data: studentData,
+                            backgroundColor: '#C8102E',
+                            borderRadius: 6,
+                            barPercentage: 0.7
+                        },
+                        {
+                            label: 'Promedio del Grupo',
+                            data: groupData,
+                            backgroundColor: '#94A3B8',
+                            borderRadius: 6,
+                            barPercentage: 0.7
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 5, grid: { color: '#F1F5F9' } },
+                        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                    },
+                    plugins: {
+                        legend: { position: 'top' }
+                    }
+                }
+            });
+
+            const bins = [
+                { label: '0.0 - 2.99 (Bajo)', min: 0, max: 2.9999, count: 0 },
+                { label: '3.0 - 3.49 (Básico)', min: 3.0, max: 3.4999, count: 0 },
+                { label: '3.5 - 3.99 (Alto)', min: 3.5, max: 3.9999, count: 0 },
+                { label: '4.0 - 5.00 (Superior)', min: 4.0, max: 5.01, count: 0 }
+            ];
+
+            activeDefs.forEach(val => {
+                const b = bins.find(item => val >= item.min && val <= item.max);
+                if (b) b.count++;
+            });
+
+            const def = student.definitiva;
+            const userBinIdx = bins.findIndex(item => def >= item.min && def <= item.max);
+
+            const bgColors = bins.map((_, idx) => idx === userBinIdx ? '#0E7C47' : '#CBD5E1');
+            const binLabels = bins.map((b, idx) => idx === userBinIdx ? `${b.label} ★ (Tú)` : b.label);
+
+            if (distChartInstance) distChartInstance.destroy();
+            const ctxDist = document.getElementById('distChart').getContext('2d');
+            distChartInstance = new Chart(ctxDist, {
+                type: 'bar',
+                data: {
+                    labels: binLabels,
+                    datasets: [{
+                        label: 'Cantidad de Estudiantes',
+                        data: bins.map(b => b.count),
+                        backgroundColor: bgColors,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#F1F5F9' } },
+                        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${ctx.raw} estudiante(s) en este rango`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
